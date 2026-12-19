@@ -11,31 +11,33 @@ const WELCOME: ChatMessage = {
 const ChatWidget = () => {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME]);
+  const [conversation, setConversation] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, loading]);
+  }, [messages, loading, error]);
 
   const handleSend = async () => {
     const text = input.trim();
     if (!text || loading) return;
 
-    const nextMessages: ChatMessage[] = [...messages, { role: "user", text }];
-    setMessages(nextMessages);
+    const userMessage: ChatMessage = { role: "user", text };
+    const history = [...conversation, userMessage];
+    setMessages((prev) => [...prev, userMessage]);
     setInput("");
+    setError("");
     setLoading(true);
 
     try {
-      const reply = await sendChatMessage(nextMessages);
-      setMessages((prev) => [...prev, { role: "model", text: reply }]);
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        { role: "model", text: "Ups, hubo un error de conexión. Intenta de nuevo en un momento." },
-      ]);
+      const reply: ChatMessage = { role: "model", text: await sendChatMessage(history) };
+      setConversation([...history, reply]);
+      setMessages((prev) => [...prev, reply]);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Ocurrió un error inesperado. Inténtalo de nuevo.");
     } finally {
       setLoading(false);
     }
@@ -62,7 +64,7 @@ const ChatWidget = () => {
               </div>
               <div className="flex-1">
                 <p className="text-sm font-semibold">Asistente IA</p>
-                <p className="text-xs text-muted-foreground">En línea · Gemini</p>
+                <p className="text-xs text-muted-foreground">Asistente con Gemini</p>
               </div>
               <button
                 onClick={() => setOpen(false)}
@@ -94,6 +96,11 @@ const ChatWidget = () => {
                     <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
                   </div>
                 </div>
+              )}
+              {error && (
+                <p role="alert" className="text-sm text-destructive">
+                  {error}
+                </p>
               )}
             </div>
 

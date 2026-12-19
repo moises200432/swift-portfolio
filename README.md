@@ -60,6 +60,26 @@ This project is built with:
 - shadcn-ui
 - Tailwind CSS
 
+## Asistente del portafolio
+
+El chat usa la función de Vercel `api/chat.ts` para conectar con Gemini sin
+exponer la clave al navegador. Para activarlo:
+
+1. Crea una clave de Gemini en [Google AI Studio](https://aistudio.google.com/apikey).
+2. En Vercel, abre el proyecto y ve a **Settings → Environment Variables**.
+   Añade `GEMINI_API_KEY` como variable privada para Production y, si lo
+   necesitas, Preview. No uses el prefijo `VITE_` ni subas la clave a GitHub.
+3. Vuelve a desplegar el proyecto; las variables nuevas no cambian despliegues existentes.
+4. Abre el chat y prueba un saludo y una pregunta sobre la página.
+
+El chat envía a Gemini los mensajes y el texto de la página para responder;
+no envíes información confidencial. La API puede generar costos y su endpoint
+es público: configura límites de solicitudes en Vercel para proteger la cuota.
+`npm run dev` solo ejecuta Vite y no inicia la función; para probarla localmente
+usa `vercel dev` con `GEMINI_API_KEY` configurada en el entorno local.
+Si se utilizó anteriormente `VITE_GEMINI_API_KEY`, revoca esa clave y crea otra,
+ya que las variables `VITE_` pueden quedar expuestas en el código público.
+
 ## How can I deploy this project?
 
 Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
