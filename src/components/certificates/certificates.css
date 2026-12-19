@@ -58,9 +58,27 @@
 }
 
 /* ── Featured PDF ── */
+.cert-featured-section {
+  max-width: 1200px;
+  margin: 0 auto 4.5rem;
+}
+
+.cert-featured-section-head {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.cert-featured-section-title {
+  color: hsl(var(--foreground));
+  font-family: 'Georgia', serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
 .cert-featured {
   max-width: 1200px;
-  margin: 4.5rem auto 0;
+  margin: 0 auto;
   overflow: hidden;
   background: hsl(var(--card));
   border: 1px solid hsl(var(--border));
