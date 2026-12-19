@@ -19,6 +19,15 @@ export default function CertificatesSection() {
         </p>
       </div>
 
+      <CertificateQuickView certificates={certificates} />
+
+      {/* Grid */}
+      <div className="certs-grid">
+        {certificates.map((cert, i) => (
+          <CertificateCard key={cert.id} cert={cert} index={i} />
+        ))}
+      </div>
+
       {/* Featured two-page PDF */}
       <article className="cert-featured">
         <div className="cert-featured-head">
@@ -39,23 +48,14 @@ export default function CertificatesSection() {
         <div className="cert-featured-pages">
           <img
             src="/assets/bachiller-tecsup-josue-rojas-pagina-1.jpg"
-            alt="Página 1 del Bachiller Técnico de Josue Moises Rojas Rojas"
+            alt="Página 1 horizontal del Bachiller Técnico de Josue Moises Rojas Rojas"
           />
           <img
             src="/assets/bachiller-tecsup-josue-rojas-pagina-2.jpg"
-            alt="Página 2 del Bachiller Técnico de Josue Moises Rojas Rojas"
+            alt="Página 2 horizontal del Bachiller Técnico de Josue Moises Rojas Rojas"
           />
         </div>
       </article>
-
-      <CertificateQuickView certificates={certificates} />
-
-      {/* Grid */}
-      <div className="certs-grid">
-        {certificates.map((cert, i) => (
-          <CertificateCard key={cert.id} cert={cert} index={i} />
-        ))}
-      </div>
     </section>
   );
 }

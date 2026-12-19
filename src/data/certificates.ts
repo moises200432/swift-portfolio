@@ -182,14 +182,4 @@ export interface Certificate {
       image: "/assets/constancia-notas-emprendimiento-negocios-zegel.jpg",
       file: "/assets/constancia-notas-emprendimiento-negocios-zegel.pdf",
     },
-    {
-      id: 18,
-      type: "certificado",
-      title: "Bachiller Técnico – Diseño y Desarrollo de Software",
-      institution: "TECSUP N° 1",
-      date: "Septiembre 2026",
-      description: "Bachiller Técnico egresado de la carrera de Diseño y Desarrollo de Software.",
-      image: "/assets/bachiller-tecsup-josue-rojas-pagina-1.jpg",
-      file: "/assets/bachiller-tecsup-josue-rojas.pdf",
-    },
   ]; 

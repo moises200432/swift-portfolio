@@ -60,7 +60,7 @@
 /* ── Featured PDF ── */
 .cert-featured {
   max-width: 1200px;
-  margin: 0 auto 4.5rem;
+  margin: 4.5rem auto 0;
   overflow: hidden;
   background: hsl(var(--card));
   border: 1px solid hsl(var(--border));
