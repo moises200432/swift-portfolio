@@ -1,6 +1,8 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
 import { Search, X, Sun, Moon, Command, ExternalLink, Menu } from "lucide-react";
+import { certificates } from "@/data/certificates";
+import { projects as portfolioProjects } from "@/components/Projects";
 
 const navItems = [
   { label: "Inicio", href: "#hero", icon: "🏠" },
@@ -9,6 +11,7 @@ const navItems = [
   { label: "Proyectos", href: "#projects", icon: "💼" },
   { label: "Educación", href: "#education", icon: "🎓" },
   { label: "Habilidades", href: "#skills", icon: "⚡" },
+  { label: "Certificados & Constancias", href: "#certificados", icon: "📜" },
   { label: "Contacto", href: "#contact", icon: "✉️" },
 ];
 
@@ -19,6 +22,19 @@ const searchSections = [
   { label: "Proyectos", href: "#projects", keywords: ["proyecto", "proyectos", "work", "portfolio"], icon: "💼" },
   { label: "Educación", href: "#education", keywords: ["educación", "educacion", "estudio", "formación"], icon: "🎓" },
   { label: "Habilidades", href: "#skills", keywords: ["habilidad", "habilidades", "skills", "tecnologías"], icon: "⚡" },
+  {
+    label: "Certificados & Constancias",
+    href: "#certificados",
+    keywords: [
+      "certificado", "certificados", "constancia", "constancias",
+      "bachiller", "tecsup", "documentos destacados", "egresado",
+      "power bi", "marketing", "finanzas", "emprendimiento", "sql",
+      ...certificates.flatMap((certificate) =>
+        [certificate.title, certificate.institution, certificate.date, certificate.type, ...(certificate.skills ?? [])]
+      ),
+    ],
+    icon: "📜",
+  },
   { label: "Contacto", href: "#contact", keywords: ["contacto", "contact", "email", "comunicación"], icon: "✉️" },
 ];
 
@@ -97,6 +113,33 @@ const projects = [
   },
 ];
 
+const normalizeSearchText = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+const getSearchWords = (value: string) =>
+  normalizeSearchText(value).split(" ").filter(Boolean);
+
+const matchesSearch = (query: string, ...values: (string | string[] | undefined)[]) => {
+  const words = getSearchWords(query);
+  if (words.length === 0) return false;
+
+  const searchableText = normalizeSearchText(
+    values
+      .flatMap((value) => Array.isArray(value) ? value : value ? [value] : [])
+      .join(" "),
+  );
+
+  return words.every((word) =>
+    searchableText.includes(word) ||
+    searchableText.split(" ").some((item) => item.startsWith(word)),
+  );
+};
+
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -104,6 +147,7 @@ const Navbar = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [navResults, setNavResults] = useState(searchSections);
   const [projectResults, setProjectResults] = useState([]);
+  const [certificateResults, setCertificateResults] = useState([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [activeNav, setActiveNav] = useState("#hero");
   const inputRef = useRef(null);
@@ -153,26 +197,41 @@ const Navbar = () => {
 
   useEffect(() => {
     if (isSearchOpen) setTimeout(() => inputRef.current?.focus(), 100);
-    else { setSearchQuery(""); setNavResults(searchSections); setProjectResults([]); }
+    else { setSearchQuery(""); setNavResults(searchSections); setProjectResults([]); setCertificateResults([]); }
   }, [isSearchOpen]);
 
   useEffect(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) { setNavResults(searchSections); setProjectResults([]); setActiveIndex(0); return; }
-    const filteredNav = searchSections.filter((s) =>
-      s.label.toLowerCase().includes(q) || s.keywords.some((k) => k.includes(q) || q.includes(k))
+    const q = searchQuery.trim();
+    if (!q) { setNavResults(searchSections); setProjectResults([]); setCertificateResults([]); setActiveIndex(0); return; }
+
+    const filteredNav = searchSections.filter((section) =>
+      matchesSearch(q, section.label, section.keywords),
     );
-    const filteredProjects = projects.filter((p) =>
-      [p.title, p.description, ...p.technologies].join(" ").toLowerCase().includes(q)
+
+    const filteredProjects = portfolioProjects.filter((project) =>
+      matchesSearch(q, project.title, project.description, project.technologies),
+    );
+    const filteredCertificates = certificates.filter((certificate) =>
+      matchesSearch(
+        q,
+        certificate.title,
+        certificate.institution,
+        certificate.date,
+        certificate.type,
+        certificate.description,
+        certificate.skills,
+      ),
     );
     setNavResults(filteredNav);
     setProjectResults(filteredProjects);
+    setCertificateResults(filteredCertificates);
     setActiveIndex(0);
   }, [searchQuery]);
 
   const allResults = [
     ...navResults.map((r) => ({ ...r, _type: "nav" })),
     ...projectResults.map((r) => ({ ...r, _type: "project", href: "#projects" })),
+    ...certificateResults.map((r) => ({ ...r, _type: "certificate", href: "#certificados", label: r.title })),
   ];
 
   const handleSelect = (item) => {
@@ -435,7 +494,7 @@ const Navbar = () => {
                         const gi = navResults.length + i;
                         return (
                           <motion.button
-                            key={project.id}
+                            key={project.title}
                             initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}
                             onClick={() => handleSelect({ ...project, _type: "project", href: "#projects" })}
                             onMouseEnter={() => setActiveIndex(gi)}
@@ -457,13 +516,55 @@ const Navbar = () => {
                     </div>
                   )}
 
+                  {certificateResults.length > 0 && (
+                    <div>
+                      <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/50">
+                        Certificados y constancias
+                      </p>
+                      {certificateResults.map((certificate, i) => {
+                        const gi = navResults.length + projectResults.length + i;
+                        return (
+                          <motion.button
+                            key={certificate.id}
+                            initial={{ opacity: 0, x: -8 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: i * 0.04 }}
+                            onClick={() => handleSelect({
+                              ...certificate,
+                              _type: "certificate",
+                              href: "#certificados",
+                              label: certificate.title,
+                            })}
+                            onMouseEnter={() => setActiveIndex(gi)}
+                            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all duration-150 ${
+                              activeIndex === gi ? "bg-primary/10 border border-primary/20" : "hover:bg-secondary/70 border border-transparent"
+                            }`}
+                          >
+                            <span className="text-lg leading-none">📜</span>
+                            <div className="flex-1 min-w-0">
+                              <p className={`text-sm font-medium truncate ${activeIndex === gi ? "text-primary" : "text-foreground"}`}>
+                                {certificate.title}
+                              </p>
+                              <p className="text-[11px] text-muted-foreground truncate">
+                                {certificate.institution} · {certificate.date}
+                              </p>
+                            </div>
+                            <ExternalLink className="w-3.5 h-3.5 text-muted-foreground/40 flex-shrink-0" />
+                          </motion.button>
+                        );
+                      })}
+                    </div>
+                  )}
+
                   {allResults.length === 0 && searchQuery && (
                     <div className="py-10 text-center">
                       <p className="text-2xl mb-2">🔍</p>
                       <p className="text-sm text-muted-foreground">
                         Sin resultados para <span className="text-foreground font-medium">"{searchQuery}"</span>
                       </p>
-                      <p className="text-xs text-muted-foreground/50 mt-1">Prueba con tecnología, nombre o descripción</p>
+                      <p className="text-xs text-muted-foreground/50 mt-1">
+                        Puedes buscar por nombre, tecnología, institución, fecha o palabra clave
+                      </p>
                     </div>
                   )}
                 </div>
